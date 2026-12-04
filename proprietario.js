@@ -437,25 +437,25 @@
 
     async function init() {
     try {
-      const data = await fetch("cardapios_restaurantes.json", { cache: "no-store" })
-        .then(response => {
-          if (!response.ok) throw new Error("Falha ao carregar o JSON");
-          return response.json();
-        });
-
-      state.data = data;
-
-      const savedUser = JSON.parse(
+            const savedUser = JSON.parse(
         localStorage.getItem("garfooUsuarioLogado") || "null"
       );
 
-      const loginEmail = String(savedUser?.dados?.emailUsuario || savedUser?.emailUsuario || "").trim().toLocaleLowerCase("pt-BR");
-      const loginCpf = String(savedUser?.dados?.cpf || savedUser?.dados?.cpfUsuario || savedUser?.cpf || "").replace(/\D/g, "");
-      const annaLaura = loginEmail === "annalaura.csilva@gmail.com" || loginCpf === "84873331170";
-      state.isAnnaLaura = annaLaura;
+      state.ownerName = getOwnerName(savedUser);
+      renderOwnerName();
 
-      const restaurantId =
-        new URLSearchParams(location.search).get("restaurante");
+      const perfilInicial = savedUser?.perfilProprietario || {};
+      const avatarInicial = $("#topbar-avatar");
+      if (avatarInicial) {
+        avatarInicial.src = perfilInicial.linkLogoRes || savedUser?.dados?.fotoUsuario || "./Fotos/logoFooter.png";
+        avatarInicial.alt = perfilInicial.nomeRes
+          ? `Logo do restaurante ${perfilInicial.nomeRes}`
+          : `Perfil de ${state.ownerName}`;
+      }
+      const nomeRestauranteInicial = $("#sidebar-name");
+      if (nomeRestauranteInicial && perfilInicial.nomeRes) {
+        nomeRestauranteInicial.textContent = perfilInicial.nomeRes;
+      }
 
       const ownerId = annaLaura ? 137 : Number(
         savedUser?.perfilProprietario?.codProprie || savedUser?.dados?.codProprie || savedUser?.codProprie || savedUser?.id || 0
