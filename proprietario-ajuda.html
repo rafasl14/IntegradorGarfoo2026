@@ -69,7 +69,7 @@
 
           <button class="notification-button" id="notification-toggle" type="button" aria-label="Notificações"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><span class="notification-badge" id="notification-badge" hidden>1</span></button>
 
-          <a class="profile-link" href="minhaContaCliente.html" aria-label="Abrir minha conta"><img id="topbar-avatar" src="./Fotos/carlosAvatar.png" alt="Perfil do proprietário"></a><div class="mode-menu"><button type="button" class="mode-toggle" id="account-toggle" aria-label="Alternar modo" aria-expanded="false"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l-3-3M17 17H7l3 3M17 7l3 3-3 3M7 17l-3-3 3-3"></path></svg></b></button><div class="account-dropdown" id="account-dropdown" hidden><a href="cliente.html">Modo Cliente</a><a href="proprietario.html">Modo Proprietário</a></div></div></div></header>
+          <a class="profile-link" href="minhaContaCliente.html" aria-label="Abrir minha conta"><img id="topbar-avatar" src="./Fotos/logoFooter.png" alt="Perfil do proprietário"></a><div class="mode-menu"><button type="button" class="mode-toggle" id="account-toggle" aria-label="Alternar modo" aria-expanded="false"><b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l-3-3M17 17H7l3 3M17 7l3 3-3 3M7 17l-3-3 3-3"></path></svg></b></button><div class="account-dropdown" id="account-dropdown" hidden><a href="cliente.html">Modo Cliente</a><a href="proprietario.html">Modo Proprietário</a></div></div></div></header>
 
       <section class="view active" id="ajuda">
         <div class="view-heading">
@@ -86,7 +86,53 @@
           </label>
         </div>
 
-        <div class="help-list" id="help-list"></div>
+        <div class="help-list" id="help-list">
+          <details class="panel help-item" data-help-item>
+            <summary>Um cliente pediu um prato que houve um imprevisto na cozinha. O que faço?</summary>
+            <p>Abra os detalhes do pedido no painel e clique em Cancelar Pedido. Faça isso o quanto antes para avisar o cliente imediatamente.</p>
+          </details>
+          <details class="panel help-item" data-help-item>
+            <summary>Meu restaurante aparece como fechado para os clientes, como abro?</summary>
+            <p>Verifique se o status do restaurante está como Aberto e se o horário atual está dentro do período cadastrado.</p>
+          </details>
+          <details class="panel help-item" data-help-item>
+            <summary>Onde vejo quanto meu restaurante faturou?</summary>
+            <p>Na tela de Relatórios você acompanha receitas diária, mensal e anual, além do total de pedidos.</p>
+          </details>
+          <details class="panel help-item" data-help-item>
+            <summary>Como altero o horário de funcionamento do restaurante?</summary>
+            <p>Acesse Configurações e ajuste o horário de funcionamento. Fora desse período, a loja fecha automaticamente.</p>
+          </details>
+          <details class="panel help-item" data-help-item>
+            <summary>Preciso fechar o restaurante mais cedo. O que faço?</summary>
+            <p>Na página Meu restaurante, altere o status para Pausado. A loja deixa de receber pedidos imediatamente.</p>
+          </details>
+          <details class="panel help-item" data-help-item>
+            <summary>Como cadastro prato ou bebida?</summary>
+            <p>Acesse Cardápio, clique em Novo prato e informe nome, descrição, preço, categoria e imagem.</p>
+          </details>
+          <details class="panel help-item" data-help-item>
+            <summary>Acabou um ingrediente</summary>
+            <p>Pause o item no cardápio para ocultá-lo temporariamente, sem apagar preço, foto ou descrição.</p>
+          </details>
+          <details class="panel help-item" data-help-item>
+            <summary>Como altero preço ou descrição?</summary>
+            <p>No Cardápio, clique no ícone de editar do item desejado, atualize os dados e salve.</p>
+          </details>
+          <details class="panel help-item" data-help-item>
+            <summary>Preciso aceitar pedidos manualmente?</summary>
+            <p>Não. Os pedidos entram automaticamente na fila do painel para a cozinha iniciar o preparo.</p>
+          </details>
+          <details class="panel help-item" data-help-item>
+            <summary>Onde vejo observações do cliente?</summary>
+            <p>As observações registradas pelo cliente aparecem nos detalhes do pedido.</p>
+          </details>
+          <details class="panel help-item" data-help-item>
+            <summary>Recebi um comentário ofensivo ou desrespeitoso nas avaliações. O que acontece?</summary>
+            <p>O Garfoo não permite comentários ofensivos. Avaliações com conteúdo impróprio são removidas da plataforma.</p>
+          </details>
+          <p class="hint" data-help-empty hidden>Nenhuma dúvida encontrada.</p>
+        </div>
 
         <article class="panel support-panel">
           <h3>Suporte técnico direto</h3>
@@ -131,7 +177,7 @@
   </dialog>
 
   <script src="pedidoStatusStore.js?v=20261202-1"></script>
-  <script src="proprietario.js?v=20261203-menu-sem-adicionar"></script>
+  <script src="proprietario.js?v=20261204-ajuda-perguntas"></script>
 </body>
 
 </html>
