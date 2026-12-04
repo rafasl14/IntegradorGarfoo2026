@@ -1,0 +1,382 @@
+/* Ajustes compartilhados para telas de celular. */
+@media (max-width: 760px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
+  }
+
+  input,
+  select,
+  textarea,
+  button {
+    max-width: 100%;
+  }
+
+  table {
+    max-width: 100%;
+  }
+
+  .container,
+  .view,
+  .content,
+  .entregador-area,
+  .meus-pedidos-main {
+    min-width: 0;
+  }
+
+  .topbar,
+  .pagina-cabecalho,
+  .entregador-topbar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .topbar-actions,
+  .header-actions {
+    flex-wrap: wrap;
+  }
+
+  .owner-footer,
+  .footer-container {
+    gap: 18px;
+  }
+
+  .banner-preview-dialog,
+  .notification-dialog,
+  .terms-dialog,
+  .inbox-dialog,
+  .modal-conteudo,
+  dialog {
+    width: min(100% - 24px, 680px);
+    max-width: 680px;
+    max-height: 90dvh;
+    overflow: auto;
+  }
+
+  .banner-sobre {
+    height: 230px;
+    margin-top: 72px;
+  }
+
+  body.menu-cliente-ativo .banner-sobre {
+    margin-top: 0;
+  }
+
+  .banner-text {
+    width: 100%;
+    margin: 0;
+    padding: 16px 20px;
+  }
+
+  .banner-text h1 {
+    margin: 0;
+    font-size: clamp(34px, 9vw, 48px);
+  }
+
+  .banner-text p {
+    max-width: 100%;
+    font-size: 15px;
+  }
+
+  .funciona-grid,
+  .beneficios-grid,
+  .extra-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .funciona-card,
+  .beneficio,
+  .compromisso,
+  .equipe {
+    min-width: 0;
+    padding: 16px;
+  }
+
+  .funciona-card img {
+    width: min(100%, 150px);
+    height: 150px;
+  }
+
+  .funciona-card h3,
+  .beneficio h3 {
+    font-size: 20px;
+  }
+
+  .funciona-card p,
+  .beneficio p {
+    font-size: 15px;
+  }
+
+  .como-funciona h2,
+  .beneficios h2,
+  .titulo-com-linhas h2 {
+    font-size: clamp(27px, 7vw, 38px);
+  }
+
+  .titulo-com-linhas {
+    gap: 12px;
+  }
+
+  .intro-box {
+    padding: 20px;
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .header-inner {
+    height: auto;
+    min-height: 68px;
+    padding: 6px 14px;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  .header-inner .logo {
+    width: 86px;
+    height: 58px;
+    flex: 0 0 86px;
+    margin: 0;
+    padding: 0;
+    object-fit: contain;
+  }
+
+  .header-inner > nav {
+    order: 3;
+    width: 100%;
+    justify-content: flex-start;
+    gap: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .header-inner > nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .header-inner > nav a {
+    flex: 0 0 auto;
+    padding-bottom: 6px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .header-actions {
+    margin-left: auto;
+    gap: 7px;
+  }
+
+  .banner-sobre {
+    height: 190px;
+  }
+
+  .funciona-grid,
+  .beneficios-grid,
+  .extra-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .funciona-card img {
+    height: 125px;
+  }
+
+  .intro-box,
+  .compromisso,
+  .equipe {
+    padding: 16px;
+  }
+
+  .dialog-actions {
+    flex-wrap: wrap;
+  }
+
+  .dialog-actions button {
+    flex: 1 1 130px;
+  }
+}
+
+/* Ajustes transversais para as áreas autenticadas e tabelas administrativas. */
+@media (max-width: 900px) {
+  .admin-footer__container {
+    width: min(100% - 32px, 720px);
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .admin-footer__columns {
+    gap: 16px;
+  }
+
+  .owner-app {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .owner-app > .sidebar {
+    position: relative;
+    top: auto;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 10px 14px;
+  }
+
+  .owner-app .sidebar-nav {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .owner-app .sidebar-nav::-webkit-scrollbar { display: none; }
+  .owner-app .sidebar-nav a { flex: 0 0 auto; white-space: nowrap; }
+  .owner-app > .content { grid-column: 1; min-width: 0; padding: 16px; }
+  .owner-app > .owner-footer { grid-column: 1; width: 100%; }
+
+  .conta-layout {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+
+  .simulacao-cartao-formulario {
+    grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+    gap: 24px;
+    min-height: 0;
+  }
+
+  .resumo-ganhos,
+  .entregador-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .entregador-pedidos-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 760px) {
+  html, body { width: 100%; min-width: 0; }
+  body { font-size: 15px; }
+  main { min-width: 0; }
+
+  /* ADM: menu recolhível, cabeçalho e filtros sem cortar o conteúdo. */
+  .top {
+    min-height: 0;
+    padding: 10px 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+  .top > div:not(.top__r) { flex: 1 1 180px; min-width: 0; }
+  .top h1 { font-size: 18px; }
+  .top p { font-size: 12px; }
+  .top__r { margin-left: 0; gap: 8px; }
+  main { padding: 16px 12px 32px; }
+  .card { padding: 15px; }
+  .filtros { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .filtros > *, .filtros .grow { min-width: 0; width: 100%; }
+  .abas { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  .abas button { flex: 0 0 auto; white-space: nowrap; }
+  .tabela { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  .tabela table, table { min-width: 640px; }
+  .admin-footer { min-height: 0; }
+  .admin-footer__columns { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+  /* Cliente: cardápios fluidos, perfil e formulários em uma coluna. */
+  .cliente-main,
+  .cliente-conteudo,
+  .restaurante-cliente-conteudo,
+  .meus-pedidos-main { width: 100%; min-width: 0; padding-right: 12px; padding-left: 12px; }
+  .restaurante-cardapio-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .restaurante-produto-card { width: 100%; height: auto; min-height: 0; }
+  .restaurante-produto-foto { width: calc(100% - 20px); max-width: 184px; height: auto; aspect-ratio: 1.45; }
+  .restaurante-avaliacoes-grade { grid-template-columns: minmax(0, 1fr); }
+  .conta-layout { grid-template-columns: minmax(0, 1fr); }
+  .conta-sidebar { position: static; width: 100%; max-height: none; overflow: visible; }
+  .conta-sidebar nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .conta-dados-login { grid-template-columns: minmax(0, 1fr); }
+  .conta-conteudo { min-width: 0; padding: 18px 14px; }
+  .conta-form-colunas,
+  .simulacao-cartao-formulario { grid-template-columns: minmax(0, 1fr); }
+  .simulacao-cartao-formulario { gap: 18px; }
+  .cartao-preview-coluna { grid-row: 1; }
+  .conta-pedidos-grade,
+  .cliente-pedidos-grade { grid-template-columns: minmax(0, 1fr); }
+  .meus-pedidos-lista { grid-template-columns: minmax(0, 1fr); }
+  .cliente-pedido-card li { align-items: flex-start; flex-wrap: wrap; }
+
+  /* Proprietário: barra de navegação e painéis ajustados à largura do aparelho. */
+  .owner-app > .sidebar { padding: 8px 10px; }
+  .owner-app .sidebar .brand { padding: 2px 0 7px; }
+  .owner-app .sidebar .brand img { height: 42px; }
+  .owner-app .sidebar-label { display: none; }
+  .owner-app .sidebar-nav a { min-height: 40px; padding: 8px 10px; font-size: 13px; }
+  .owner-app > .content { padding: 12px; }
+  .view-heading { align-items: flex-start; flex-wrap: wrap; gap: 10px; }
+  .view-heading > * { min-width: 0; }
+  .owner-footer nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Cadastro e acesso: preservar margens e evitar campos largos fora da tela. */
+  .cadastro-restaurante-card,
+  .cadastro-entregador-card { width: min(100% - 24px, 680px); padding: 20px 16px; }
+  .cadastro-restaurante-card form,
+  .cadastro-entregador-card form { grid-template-columns: minmax(0, 1fr); }
+  .modal-cadastro-caixa,
+  .modal-login-caixa,
+  .modal-recuperacao-caixa { width: calc(100vw - 24px); max-width: 520px; max-height: 92dvh; overflow-y: auto; }
+  .modal-login-conteudo { width: 100%; padding: 12px; }
+  .modal-login-ilustracao { display: none; }
+  .modal-login-caixa { margin: auto; }
+  .footer-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .footer-col { min-width: 0; }
+  .footer-logo { max-width: 130px; }
+}
+
+@media (max-width: 520px) {
+  .header-inner { gap: 8px; }
+  .header-inner > nav { justify-content: flex-start; }
+  .header-actions { width: auto; }
+  .header-actions button { min-height: 38px; padding-inline: 10px; }
+  .cliente-header { gap: 6px 10px; }
+  .cliente-nav { justify-content: flex-start; }
+  .cliente-usuario { max-width: calc(100% - 100px); }
+  .cliente-usuario strong { max-width: 120px; overflow: hidden; text-overflow: ellipsis; }
+
+  .top > div:not(.top__r) { flex-basis: calc(100% - 52px); }
+  .top__r { margin-left: auto; }
+  .admin-footer__columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .admin-footer__container { width: calc(100% - 28px); padding: 18px 0; }
+  .admin-footer__columns ul { gap: 7px; }
+
+  .restaurante-cardapio-grade { grid-template-columns: minmax(0, 1fr); }
+  .restaurante-produto-card { max-width: 360px; margin-inline: auto; }
+  .conta-sidebar nav { grid-template-columns: minmax(0, 1fr); }
+  .conta-conteudo { padding: 15px 10px; }
+  .conta-formulario label,
+  .conta-formulario input,
+  .conta-formulario select { width: 100%; }
+  .resumo-ganhos,
+  .entregador-indicadores,
+  .entregador-pedidos-grid { grid-template-columns: minmax(0, 1fr); }
+  .entregador-etapas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .entregador-etapas span::after { display: none; }
+  .owner-footer nav { grid-template-columns: minmax(0, 1fr); }
+  .footer-container { grid-template-columns: minmax(0, 1fr); }
+  .footer-col { text-align: center; }
+  .footer-logo { margin-inline: auto; }
+  .form-grid,
+  .config-grid,
+  .resumo-grid,
+  .resumo-ganhos { grid-template-columns: minmax(0, 1fr) !important; }
+  .dialog-actions { flex-direction: column; }
+  .dialog-actions > button { width: 100%; }
+}

@@ -1,0 +1,144 @@
+.botao-voltar { padding: 9px 13px; border: 1px solid var(--driver-border); border-radius: 6px; background: #fff; color: var(--driver-orange); font-size: 13px; font-weight: 700; }
+.aviso-local { margin: 0 0 12px; padding: 10px 12px; border-radius: 7px; background: #fff2e8; color: #86502d; font-size: 13px; line-height: 1.5; }
+.config-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 11px; }.card-pagina { min-width: 0; padding: 15px; border: 1px solid var(--driver-border); border-radius: 9px; background: #fff; box-shadow: var(--driver-shadow); }.card-pagina h2 { margin: 0 0 12px; font-size: 18px; }
+.config-grid[hidden] { display: none !important; }
+.foto-perfil-card { display: grid; align-content: start; gap: 10px; }.foto-perfil-card > p { margin: -4px 0 0; color: var(--driver-muted); font-size: 13px; }.foto-perfil-preview { display: grid; place-items: center; justify-self: center; width: 92px; height: 92px; overflow: hidden; border: 1px dashed #c8b5a7; border-radius: 50%; background: #faf7f4; color: var(--driver-muted); font-size: 11px; text-align: center; }.foto-perfil-preview img { width: 100%; height: 100%; object-fit: cover; }.foto-perfil-preview img[hidden] { display: none !important; }.foto-perfil-card label { display: grid; gap: 6px; color: var(--driver-muted); font-size: 13px; }.foto-perfil-card input[type=file] { width: 100%; font: inherit; font-size: 12px; }.foto-perfil-card small { color: var(--driver-muted); text-align: center; }
+.config-grid form { display: grid; align-content: start; gap: 10px; }.config-grid form label { display: grid; gap: 5px; color: var(--driver-muted); font-size: 13px; }.config-grid input:not([type=checkbox]),.config-grid select { width: 100%; min-height: 36px; padding: 7px 9px; border: 1px solid var(--driver-border); border-radius: 5px; background: #fff; color: var(--driver-ink); font: inherit; font-size: 13px; }.config-grid button { width: fit-content; justify-self: center; min-width: 180px; min-height: 38px; border: 0; border-radius: 5px; background: var(--driver-orange); color: #fff; font-size: 13px; font-weight: 700; padding: 8px 18px; }.config-grid form small,.preferencias small { min-height: 14px; color: var(--driver-green); font-size: 13px; }
+.preferencias { display: grid; align-content: start; gap: 9px; }.preferencias h2 { margin-bottom: 0; }.preferencia { display: flex; align-items: center; gap: 8px; color: var(--driver-ink); font-size: 13px; }.preferencia input { accent-color: var(--driver-orange); }.preferencias details { padding: 9px 0; border-top: 1px solid var(--driver-border); font-size: 13px; }.preferencias summary { cursor: pointer; font-weight: 700; }.preferencias details p { color: var(--driver-muted); line-height: 1.5; }.config-grid .botao-sair { background: #fff; border: 1px solid #e7c7b4; color: #9b3d0b; }
+.config-grid form .erro-campo { color: #b42318; font-size: 13px; }.config-grid [aria-invalid="true"] { border-color: #b42318; outline-color: #b42318; }
+@media(max-width:720px) { .config-grid { grid-template-columns: 1fr; }.botao-voltar { white-space: nowrap; } }
+
+.info-login { display: grid; align-content: start; gap: 10px; }
+.info-login label { display: grid; gap: 5px; color: var(--driver-muted); font-size: 13px; }
+.info-login input { width: 100%; min-height: 36px; padding: 7px 9px; border: 1px solid var(--driver-border); border-radius: 5px; background: #f6f7f8; color: var(--driver-ink); font: inherit; font-size: 13px; }
+.login-senha { display: grid; gap: 5px; color: var(--driver-muted); font-size: 13px; }
+.login-senha strong { color: var(--driver-ink); letter-spacing: .16em; }
+.info-login p { margin: 0; color: var(--driver-muted); font-size: 12px; line-height: 1.5; }
+
+.alteracao-login { grid-column: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; padding: 10px; }
+.titulo-informacoes-login { grid-column: 1 / -1; margin: 0; color: var(--driver-ink); font-size: 18px; }
+.form-alteracao-login { display: grid; width: 100%; min-width: 0; grid-column: 1 / -1; gap: 6px; padding: 0 4px; }
+.campos-alteracao-login { display: grid; width: 100%; grid-template-columns: 1fr; gap: 6px; }
+.grupo-alteracao-login { display: grid; align-content: start; gap: 5px; }
+
+
+.form-alteracao-login label { display: grid; gap: 5px; color: var(--driver-ink); font-size: 13px; }
+.form-alteracao-login input { width: 100%; min-height: 36px; padding: 7px 9px; border: 1px solid #e85c05; border-radius: 6px; background: #fff5f0; color: var(--driver-ink); font: inherit; font-size: 13px; }
+.form-alteracao-login input[readonly] { color: var(--driver-muted); }
+.form-alteracao-login button { justify-self: center; min-width: 180px; min-height: 38px; margin-top: 3px; padding: 8px 14px; border: 0; border-radius: 6px; background: var(--driver-orange); color: #fff; font-size: 13px; font-weight: 700; }
+.status-alteracao { min-height: 18px; margin: 0; color: var(--driver-muted); font-size: 12px; text-align: center; }
+@media(max-width:720px) { .alteracao-login { grid-template-columns: 1fr; }.campos-alteracao-login { grid-template-columns: 1fr; gap: 14px; }.form-alteracao-login { padding: 8px 0 0; } }
+
+.config-grid .botao-salvar-veiculo { justify-self: center; min-width: 180px; min-height: 38px; padding: 8px 18px; font-size: 13px; }
+
+.alteracao-login > .titulo-informacoes-login { margin: 0; }
+.config-grid > .alteracao-login > .form-alteracao-login { gap: 2px; padding-top: 0; }
+.config-grid > .alteracao-login > .form-alteracao-login .campos-alteracao-login { gap: 4px; }
+.config-grid > .alteracao-login > .form-alteracao-login .grupo-alteracao-login { gap: 4px; }
+
+.alteracao-login { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+.alteracao-login > .titulo-informacoes-login { margin: 0 0 18px; }
+.config-grid > .alteracao-login > .form-alteracao-login { display: grid; grid-column: auto; margin: 0; padding: 0 4px; gap: 2px; }
+.config-grid > .alteracao-login > .form-alteracao-login .campos-alteracao-login { margin: 0; gap: 4px; }
+
+.config-grid > .alteracao-login > .form-alteracao-login .campos-alteracao-login { row-gap: 18px; }
+
+.config-grid .botao-ver-senha { justify-self: end; min-width: 0; min-height: 26px; margin-top: -2px; padding: 3px 8px; border: 1px solid var(--driver-border); background: #fff; color: var(--driver-orange); font-size: 12px; }
+
+.config-grid form[data-config-form="conta"] { row-gap: 4px; }
+.config-grid form[data-config-form="conta"] .erro-campo { min-height: 0; }
+
+.config-grid form[data-config-form="veiculo"] { row-gap: 4px; }
+.config-grid form[data-config-form="veiculo"] .erro-campo { min-height: 0; }
+
+.preferencias-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; }
+.preferencias-cabecalho h2 { margin: 0; }
+.config-grid .preferencias-cabecalho .botao-sair { width: auto; min-width: 0; min-height: 30px; justify-self: end; padding: 5px 10px; font-size: 12px; }
+.termos-completos pre { max-height: 340px; margin: 10px 0 0; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--driver-muted); font: inherit; font-size: 12px; line-height: 1.55; }
+.config-grid .botao-salvar-preferencias { justify-self: center; }
+@media(max-width:720px) { .preferencias-cabecalho { align-items: flex-start; } }
+
+/* Seções expansíveis de configurações */
+.config-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
+.config-grid > .config-secao { border-bottom: 1px solid var(--driver-border); }
+.config-secao > summary { position: relative; display: flex; align-items: center; min-height: 62px; padding: 16px 44px 16px 18px; color: var(--driver-ink); cursor: pointer; font-size: 16px; font-weight: 700; list-style: none; }
+.config-secao > summary::-webkit-details-marker { display: none; }
+.config-secao > summary::after { content: "+"; position: absolute; right: 18px; color: var(--driver-orange); font-size: 22px; font-weight: 400; }
+.config-secao[open] > summary::after { content: "−"; }
+.config-secao[open] > summary { color: var(--driver-orange); }
+.config-secao > .card-pagina { margin: 0 0 18px; border: 0; border-radius: 0; box-shadow: none; background: transparent; padding: 4px 18px 18px; }
+.config-secao > .card-pagina > h2 { display: none; }
+.config-secao .preferencias { padding-top: 4px; }
+.config-secao > .alteracao-login { padding-top: 4px; }
+
+/* Navegação vertical com painel de edição ao lado */
+.config-grid { position: relative; display: flex; flex-direction: column; gap: 4px; min-height: 480px; margin-top: 8px; padding-right: 0; }
+.config-grid > .config-secao { display: contents; }
+.config-secao > summary { position: relative; z-index: 1; display: flex; align-items: center; width: 34%; min-height: 54px; padding: 12px 38px 12px 15px; border-radius: 8px; color: var(--driver-ink); cursor: pointer; font-size: 14px; font-weight: 700; list-style: none; transition: background-color .16s ease, color .16s ease; }
+.config-secao > summary::-webkit-details-marker { display: none; }
+.config-secao > summary::after { content: "›"; position: absolute; right: 14px; color: var(--driver-muted); font-size: 23px; font-weight: 400; transition: transform .16s ease, color .16s ease; }
+.config-secao > summary:hover { background: #fff; color: var(--driver-orange); }
+.config-secao[open] > summary { background: #fff; color: var(--driver-orange); box-shadow: 0 2px 8px rgba(27, 36, 44, .06); }
+.config-secao[open] > summary::after { color: var(--driver-orange); transform: translateX(3px); }
+.config-secao > .card-pagina { position: absolute; inset: 0 0 0 37%; min-height: 480px; overflow: auto; margin: 0; padding: 22px 24px; border: 1px solid var(--driver-border); border-radius: 10px; background: #fff; box-shadow: var(--driver-shadow); animation: config-panel-in .2s ease-out both; }
+.config-secao > .card-pagina > h2 { display: none; }
+.config-secao > form.card-pagina { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 18px; row-gap: 12px; align-content: start; }
+.config-secao > form.card-pagina > label:first-of-type { grid-column: 1 / -1; }
+.config-secao > form.card-pagina > button, .config-secao > form.card-pagina > small[role=status] { grid-column: 1 / -1; }
+.config-secao > form.card-pagina > button, .config-secao .form-alteracao-login > button, .config-secao .botao-salvar-preferencias { justify-self: start; min-width: 160px; }
+.config-secao .alteracao-login { padding: 22px 24px; }
+.config-secao .titulo-informacoes-login { display: none; }
+.config-secao .form-alteracao-login { padding: 0; gap: 16px; }
+.config-secao .campos-alteracao-login { gap: 16px; }
+.config-secao .grupo-alteracao-login { gap: 12px; }
+.config-secao .preferencias { gap: 14px; padding: 22px 24px; }
+.config-secao .preferencias-cabecalho h2 { display: none; }
+.config-secao .preferencia { min-height: 40px; }
+.config-secao .foto-perfil-card { justify-items: center; }
+.config-secao .foto-perfil-card > p { text-align: center; }
+.config-secao .foto-perfil-card label { width: min(100%, 360px); }
+@keyframes config-panel-in { from { opacity: 0; transform: translateX(8px); } to { opacity: 1; transform: translateX(0); } }
+@media(max-width:720px) {
+  .config-grid { min-height: 0; gap: 3px; }
+  .config-secao > summary { width: 100%; min-height: 48px; }
+  .config-secao > .card-pagina { position: static; inset: auto; min-height: 0; max-height: none; margin: 4px 0 12px; padding: 18px 14px; }
+  .config-secao > form.card-pagina { grid-template-columns: 1fr; }
+  .config-secao > form.card-pagina > label:first-of-type, .config-secao > form.card-pagina > button, .config-secao > form.card-pagina > small[role=status] { grid-column: auto; }
+}
+@media(prefers-reduced-motion: reduce) { .config-secao > summary, .config-secao > summary::after { transition: none; } .config-secao > .card-pagina { animation: none; } }
+/* Campos do formulário em coluna única */
+.config-secao > form.card-pagina { grid-template-columns: minmax(0, 1fr); }
+.config-secao > form.card-pagina > label:first-of-type,
+.config-secao > form.card-pagina > button,
+.config-secao > form.card-pagina > small[role=status] { grid-column: auto; }
+.config-secao > form.card-pagina { row-gap: 12px; }
+
+/* Lista vertical fixa e conteúdo selecionado no painel lateral */
+.config-grid > .config-secao { display: block; position: static; width: 100%; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; }
+.config-secao > summary { width: 34%; min-height: 52px; }
+.config-secao > .card-pagina { position: absolute; top: 0; right: 0; bottom: auto; left: 37%; width: 63%; min-height: 480px; max-height: 100%; overflow-y: auto; }
+@media(max-width:720px) {
+  .config-grid > .config-secao { display: block; }
+  .config-secao > summary { width: 100%; }
+  .config-secao > .card-pagina { position: static; width: 100%; min-height: 0; max-height: none; overflow: visible; }
+}
+
+/* Painéis compactos para foto de perfil e preferências */
+.config-grid > .config-secao:nth-of-type(2) > .card-pagina,
+.config-grid > .config-secao:nth-of-type(6) > .card-pagina { top: 0; bottom: auto; min-height: 0; max-height: none; height: fit-content; padding: 15px 18px; }
+.config-secao .foto-perfil-card { gap: 7px; }
+.config-secao .foto-perfil-card > p { margin: 0; }
+.config-secao .foto-perfil-preview { width: 76px; height: 76px; font-size: 10px; }
+.config-secao .foto-perfil-card label { gap: 4px; font-size: 12px; }
+.config-secao .foto-perfil-card input[type=file] { font-size: 11px; }
+.config-secao .preferencias { gap: 9px; padding: 0; }
+.config-secao .preferencias .preferencia { min-height: 34px; padding: 6px 9px; font-size: 12px; }
+.config-secao .preferencias details { padding: 8px 0; font-size: 12px; }
+.config-secao .preferencias details p { margin: 7px 0; }
+.config-secao .preferencias-cabecalho { gap: 8px; }
+.config-secao .preferencias-cabecalho .botao-sair { min-height: 28px; padding: 4px 9px; }
+.config-secao .botao-salvar-preferencias { min-height: 34px; padding: 7px 14px; }
+@media(max-width:720px) {
+  .config-grid > .config-secao:nth-of-type(2) > .card-pagina,
+.config-grid > .config-secao:nth-of-type(6) > .card-pagina { height: auto; padding: 15px 14px; }
+}
