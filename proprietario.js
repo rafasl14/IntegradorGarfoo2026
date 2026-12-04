@@ -52,11 +52,13 @@
 
     const idAlvo = String(restaurantId);
     const nomeAlvo = normalizeRestaurantName(restaurantName);
+    const restauranteNovo = idAlvo.startsWith("novo-");
     return pedidos.slice().reverse().flatMap(pedido => {
       const itens = (pedido.itens || []).filter(item => {
         if (item.codRestaurante != null && item.codRestaurante !== "") {
           return String(item.codRestaurante) === idAlvo;
         }
+        if (restauranteNovo) return false;
         return normalizeRestaurantName(item.restaurante) === nomeAlvo;
       });
       if (!itens.length) return [];
@@ -342,39 +344,46 @@
     closeStoreDropdown();
   }
 
-  function startNewRestaurant() {
-    if (!localStorage.getItem(`garfoo-owner-${state.ownerId}-terms-accepted`) && !state.isAnnaLaura) { window.pendingOwnerCreate=true; if(!ownerInitializing) document.querySelector("#notification-toggle")?.click(); return; }
-    let dadosDoCadastro = {};
-    try {
-      const usuario = JSON.parse(localStorage.getItem("garfooUsuarioLogado") || "null");
-      const tipoConta = String(window.GarfooContas?.tipoDaConta(usuario) || usuario?.tipoUsuario || usuario?.tipo || "")
-        .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
-      const perfilProprietario = usuario?.perfilProprietario || {};
-      const perfilRestauranteCompleto = Boolean(perfilProprietario.nomeRes && (perfilProprietario.cnpj || perfilProprietario.cnpjProprie));
-      // Dados pessoais de cliente não devem preencher um restaurante novo.
-      dadosDoCadastro = state.isAnnaLaura ? {} : tipoConta.includes("propriet")
-        ? (Object.keys(perfilProprietario).length ? perfilProprietario : usuario?.dados || {})
-        : perfilRestauranteCompleto ? perfilProprietario : {};
-    } catch {}
-    const id = dadosDoCadastro.codRestaurante || `novo-${Date.now()}`;
-    const enderecoInicial = dadosDoCadastro.enderecoRes || "";
+  function startNewRestaurant(opcoes = {}) {
+    const usarDadosDeCadastro = opcoes === true || opcoes?.usarDadosDeCadastro === true;
+    if (!localStorage.getItem(`garfoo-owner-${state.ownerId}-terms-accepted`) && !state.isAnnaLaura) {
+      window.pendingOwnerCreate = true;
+      window.pendingOwnerCreateUsarDadosDeCadastro = usarDadosDeCadastro;
+      if (!ownerInitializing) document.querySelector("#notification-toggle")?.click();
+      return;
+    }
+
+    let dadosDeCadastro = {};
+    if (usarDadosDeCadastro) {
+      try {
+        const usuario = JSON.parse(localStorage.getItem("garfooUsuarioLogado") || "null");
+        const perfil = usuario?.perfilProprietario || {};
+        const dadosUsuario = usuario?.dados || {};
+        const temCadastroDeRestaurante = Boolean(
+          perfil.nomeRes || perfil.cnpj || perfil.cnpjProprie || dadosUsuario.nomeRes || dadosUsuario.cnpj
+        );
+        if (temCadastroDeRestaurante) dadosDeCadastro = { ...dadosUsuario, ...perfil };
+      } catch {}
+    }
+
+    const id = `novo-${state.ownerId}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
     state.restaurant = {
       codRestaurante: id,
       codProprie: state.ownerId,
-      cnpjProprie: dadosDoCadastro.cnpjProprie || dadosDoCadastro.cnpj || "",
-      nomeRes: dadosDoCadastro.nomeRes || "",
-      telefoneRes: dadosDoCadastro.telefoneRes || "",
-      descricao: dadosDoCadastro.descricao || "",
-      horarioRes: dadosDoCadastro.horarioRes || "",
-      enderecoRes: enderecoInicial,
+      cnpjProprie: usarDadosDeCadastro ? (dadosDeCadastro.cnpjProprie || dadosDeCadastro.cnpj || "") : "",
+      nomeRes: usarDadosDeCadastro ? (dadosDeCadastro.nomeRes || "") : "",
+      telefoneRes: usarDadosDeCadastro ? (dadosDeCadastro.telefoneRes || "") : "",
+      descricao: usarDadosDeCadastro ? (dadosDeCadastro.descricao || "") : "",
+      horarioRes: usarDadosDeCadastro ? (dadosDeCadastro.horarioRes || "") : "",
+      enderecoRes: usarDadosDeCadastro ? (dadosDeCadastro.enderecoRes || "") : "",
       statusRes: "Ativo",
       avaliacaoRes: 0,
       linkLogoRes: ""
     };
 
     state.menu = [];
-    state.addresses = enderecoInicial ? [enderecoInicial] : [];
+    state.addresses = state.restaurant.enderecoRes ? [state.restaurant.enderecoRes] : [];
     state.orders = [];
     state.activeRestaurantId = id;
 
@@ -552,7 +561,7 @@
 
       const preferredId = annaLaura
         ? base?.codRestaurante
-        : requestedId || (state.restaurants.some(item => String(item.id) === String(idPerfilRestaurante)) ? idPerfilRestaurante : null) || (state.restaurants.some(item => String(item.ownerId) === String(ownerId)) ? savedIndex?.activeId : null) || base?.codRestaurante;
+        : requestedId || (state.restaurants.some(item => String(item.ownerId) === String(ownerId) && String(item.id) === String(savedIndex?.activeId)) ? savedIndex.activeId : null) || (state.restaurants.some(item => String(item.id) === String(idPerfilRestaurante)) ? idPerfilRestaurante : null) || base?.codRestaurante;
 
       const selectedId = state.restaurants.some(
         item => String(item.id) === String(preferredId)
@@ -596,7 +605,7 @@
         renderSidebarRestaurants();
         renderSidebarStore();
       } else {
-        startNewRestaurant();
+        startNewRestaurant({ usarDadosDeCadastro: true });
       }
     } catch (error) {
       console.error(error);
@@ -1224,10 +1233,6 @@
       "Na página Meu restaurante, altere o status para Pausado. A loja deixa de receber pedidos imediatamente."
     ],
     [
-      "Tenho mais de um restaurante",
-      "Sim. Um mesmo proprietário pode administrar vários restaurantes, cada um com dados e cardápio próprios."
-    ],
-    [
       "Como cadastro prato ou bebida?",
       "Acesse Cardápio, clique em Novo prato e informe nome, descrição, preço, categoria e imagem."
     ],
@@ -1325,7 +1330,12 @@
           localStorage.setItem(`${ownerKey()}-terms-read`, "1");
           dialog.close();
           updateNoticeBadge();
-          if (window.pendingOwnerCreate) { window.pendingOwnerCreate = false; startNewRestaurant(); }
+          if (window.pendingOwnerCreate) {
+            const usarDadosDeCadastro = window.pendingOwnerCreateUsarDadosDeCadastro === true;
+            window.pendingOwnerCreate = false;
+            window.pendingOwnerCreateUsarDadosDeCadastro = false;
+            startNewRestaurant({ usarDadosDeCadastro });
+          }
         };
       }
       dialog.querySelector("[data-notice-date]").textContent = readNoticeLabel("terms");
@@ -1576,11 +1586,6 @@
 
       loadRestaurantById(option.dataset.restaurantId);
     });
-
-    $("#add-restaurant").addEventListener(
-      "click",
-      startNewRestaurant
-    );
 
     document.addEventListener("click", event => {
       if (!event.target.closest(".sidebar-store-switcher")) {

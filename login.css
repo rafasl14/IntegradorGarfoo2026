@@ -284,6 +284,14 @@ nav a.active::after {
   background-color: #D96C0F;
 }
 
+.login-mensagem {
+  min-height: 18px;
+  margin: -24px 0 12px;
+  color: #b42318;
+  font-size: 13px;
+  text-align: center;
+}
+
 .login-footer {
   display: flex;
   justify-content: space-between;

@@ -33,10 +33,8 @@ a {
   font: inherit;
 }
 a {
-  color: #7c380e;
+  color: hsl(23, 80%, 27%);
   text-decoration: none;
-  width: 90px;
-  right: 80px;
 }
 .container {
   width: min(1300px, calc(100% - 40px));

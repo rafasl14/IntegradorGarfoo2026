@@ -380,3 +380,466 @@
   .dialog-actions { flex-direction: column; }
   .dialog-actions > button { width: 100%; }
 }
+
+/* Composição principal das páginas em telas pequenas. */
+@media screen and (max-width: 767px) {
+  #app, .wrap, .owner-app, .entregador-layout, .conta-layout,
+  .cliente-main, .meus-pedidos-main, .restaurantes-cliente-pagina,
+  .restaurante-cardapio-conteudo, .carrinho-pagina {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .hero { min-height: 0; padding: 24px 0; }
+  .hero-inner { width: calc(100% - 28px); grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .hero-copy, .hero-image { width: 100%; max-width: 100%; min-width: 0; }
+  .barra-pesquisa { width: 100%; max-width: 100%; min-width: 0; }
+  .barra-pesquisa input { min-width: 0; }
+  .hero-copy h1 { font-size: clamp(34px, 10vw, 52px); line-height: 1.05; }
+  .hero-image img { width: 100%; height: auto; max-height: 300px; object-fit: contain; }
+  .intro, .how, .dishes, .why, .testimonials { padding: 30px 0; }
+  .intro .container, .how .container, .dishes .container, .why .container,
+  .testimonials .container, .container.cta-grid, .categorias {
+    width: calc(100% - 28px) !important;
+    max-width: 100% !important;
+    margin-inline: auto;
+  }
+  .intro .container, .cta-grid, .categoria-junto, .dish-grid,
+  .benefits, .steps, .testimonial-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .intro h2 { width: 100% !important; height: auto !important; min-height: 0 !important; padding: 20px !important; font-size: clamp(26px, 8vw, 38px) !important; }
+  .intro-images { width: min(100%, 360px); margin-inline: auto; }
+  .cta-card { height: auto !important; min-height: 190px; padding: 16px !important; }
+  .cta-garconete { width: min(44vw, 190px) !important; height: auto !important; max-height: 170px; object-fit: contain; }
+  .testimonial { height: auto !important; min-height: 140px; }
+
+  .cliente-hero { height: auto; min-height: 230px; padding: 22px 14px; align-items: center; }
+  .cliente-hero-conteudo { width: 100%; max-width: 100%; min-width: 0; }
+  .cliente-hero h1 { margin-bottom: 12px; font-size: clamp(34px, 10vw, 48px); }
+  .cliente-hero p { margin-bottom: 12px; font-size: 16px; }
+  .busca-cliente { width: 100%; max-width: 100%; }
+  .cliente-categorias { padding: 8px 12px; overflow-x: auto; }
+  .cliente-main { padding-inline: 14px; }
+  .cliente-titulo-linha { align-items: flex-start; flex-wrap: wrap; }
+  .cliente-titulo-linha h2, .cliente-secao h2 { font-size: 24px; }
+  .lista-restaurantes-itens { grid-template-columns: minmax(0, 1fr) !important; }
+  .restaurantes-cliente-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .conta-dados-login { grid-column: 1 / -1; }
+  .conta-painel, .conta-login, .conta-pagamentos, .conta-enderecos,
+  .conta-favoritos-painel, .conta-avaliacoes, .conta-privacidade {
+    grid-column: 1 / -1;
+    min-width: 0;
+    padding: 18px 12px;
+  }
+  .conta-avaliacao-pedido-blocos { grid-template-columns: minmax(0, 1fr); }
+  .conta-avaliacao-alvo + .conta-avaliacao-alvo { padding-left: 0; border-left: 0; border-top: 1px solid #f0d7c4; }
+
+  .restaurant-grid, .form-grid, .config-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .restaurant-grid > *, .form-grid > *, .config-grid > * { min-width: 0; }
+  .owner-app .sidebar-nav { padding-bottom: 4px; }
+
+  .entregador-grid-principal { grid-template-columns: minmax(0, 1fr) !important; }
+  .entregador-indicadores { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .entregador-resumo-inferior { grid-template-columns: minmax(0, 1fr) !important; }
+  .entregador-mapa { width: 100%; min-height: 220px; }
+
+  .resumo-grid, .stats-grid, .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-footer__container { grid-template-columns: minmax(0, 1fr); }
+  .filtros, .form-row, .field-row { grid-template-columns: minmax(0, 1fr); }
+  .filtros > *, .form-row > *, .field-row > * { min-width: 0; }
+}
+
+@media screen and (max-width: 420px) {
+  .header-inner { justify-content: space-between; }
+  .header-inner > nav { gap: 12px; }
+  .cliente-logo, .header-inner .logo { max-width: 78px; }
+  .cliente-usuario { gap: 5px; }
+  .cliente-hero { min-height: 200px; }
+  .busca-cliente { height: auto; min-height: 42px; }
+  .busca-cliente select { max-width: 110px; }
+  .restaurantes-cliente-grade { grid-template-columns: minmax(0, 1fr); }
+  .resumo-grid, .stats-grid, .kpis, .entregador-indicadores { grid-template-columns: minmax(0, 1fr) !important; }
+  .conta-sidebar nav { grid-template-columns: minmax(0, 1fr); }
+  .cliente-pedido-cabecalho { flex-direction: column; }
+  .cliente-pedido-card li { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
+
+/* O menu do cliente permanece visível mesmo durante a rolagem da página. */
+body:has(.cliente-header:not([hidden])) { padding-top: 80px; }
+.cliente-header:not([hidden]) {
+  position: fixed !important;
+  inset: 0 0 auto;
+  z-index: 1100;
+  width: 100%;
+}
+.cliente-categorias {
+  position: sticky;
+  top: 80px;
+  z-index: 1000;
+  background: #ffe9d9;
+}
+@media screen and (max-width: 920px) {
+  body:has(.cliente-header:not([hidden])) { padding-top: 116px; }
+  .cliente-header:not([hidden]) {
+    height: 116px;
+    min-height: 116px;
+    align-content: space-between;
+  }
+  .cliente-categorias { top: 116px; }
+}
+
+/* Menu lateral da área Minha conta acompanha a rolagem sob o cabeçalho fixo. */
+@media screen and (min-width: 761px) {
+  .conta-sidebar {
+    position: sticky !important;
+    top: 80px;
+    align-self: start;
+    height: calc(100vh - 80px);
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .conta-sidebar::-webkit-scrollbar { display: none; }
+}
+@media screen and (max-width: 760px) {
+  .conta-sidebar {
+    position: sticky !important;
+    top: 116px;
+    z-index: 1050;
+    align-self: start;
+    height: min(45dvh, 420px);
+    max-height: min(45dvh, 420px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: none;
+  }
+  .conta-sidebar::-webkit-scrollbar { display: none; }
+  .conta-dados-login { scroll-margin-top: 124px; }
+}
+
+/* Ajustes de escala para monitores grandes e ultrawide. */
+@media screen and (min-width: 1800px) {
+  .container,
+  .intro .container,
+  .how .container,
+  .dishes .container,
+  .why .container,
+  .testimonials .container,
+  .container.cta-grid,
+  .categorias {
+    width: min(1760px, calc(100% - clamp(80px, 8vw, 240px)));
+  }
+
+  .hero-inner {
+    width: min(1760px, calc(100% - clamp(80px, 8vw, 240px)));
+    grid-template-columns: minmax(0, 1.1fr) minmax(420px, .9fr);
+    gap: clamp(40px, 5vw, 120px);
+  }
+  .hero-copy,
+  .hero-image { width: 100%; min-width: 0; }
+  .hero-image { height: clamp(300px, 24vw, 460px); }
+  .intro .container { grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); }
+  .cliente-main,
+  .conta-layout,
+  .meus-pedidos-main,
+  .restaurantes-cliente-conteudo,
+  .restaurante-cardapio-conteudo { max-width: 1760px; }
+  .owner-app > .content { width: min(100%, 1840px); justify-self: center; }
+  .entregador-area { max-width: min(1760px, calc(100% - 48px)); }
+  body:has(.admin-footer) main { max-width: 1760px; }
+  .conta-layout { max-width: 1760px; margin-inline: auto; }
+}
+
+/* Tipografia e controles sem largura mínima forçada em telas compactas. */
+@media screen and (min-width: 761px) {
+  .header-inner .logo {
+    width: clamp(90px, 11vw, 150px);
+    height: 64px;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    object-fit: contain;
+  }
+}
+
+@media screen and (min-width: 761px) and (max-width: 1400px) {
+  .header-inner {
+    width: calc(100% - 36px);
+    justify-content: space-between;
+    gap: clamp(12px, 2vw, 28px);
+    margin-inline: auto;
+  }
+  .header-inner > nav { gap: clamp(12px, 2.5vw, 34px); }
+  .header-inner > nav a { width: auto; right: auto; white-space: nowrap; }
+  .header-actions { flex: 0 0 auto; }
+}
+
+@media screen and (min-width: 681px) and (max-width: 1280px) {
+  .hero { height: auto; min-height: 290px; padding: 24px 0; }
+  .hero-inner {
+    width: min(1150px, calc(100% - 40px));
+    min-height: 0;
+    grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr);
+    gap: clamp(24px, 4vw, 52px);
+  }
+  .hero-copy { width: 100%; min-width: 0; margin: 0; }
+  .hero h1 { font-size: clamp(40px, 5vw, 56px); }
+  .hero-image { width: 100%; max-width: 440px; height: clamp(200px, 28vw, 320px); justify-self: end; }
+  .barra-pesquisa { width: min(100%, 390px); }
+}
+
+@media screen and (max-width: 1024px) {
+  .conta-layout,
+  .owner-app,
+  .entregador-layout,
+  .meus-pedidos-main,
+  .cliente-main,
+  .restaurante-cardapio-conteudo,
+  .restaurantes-cliente-pagina,
+  .cadastro-restaurante-pagina,
+  .cadastro-entregador-pagina { min-width: 0; }
+
+  .conta-painel,
+  .conta-login,
+  .conta-pagamentos,
+  .conta-enderecos,
+  .conta-avaliacoes,
+  .conta-privacidade { min-width: 0; }
+
+  .cliente-pedido-card,
+  .restaurante-produto-card,
+  .categoria-produto-card,
+  .restaurante-cliente-card,
+  .corrida-card,
+  .card-pagina,
+  .admin-card { min-width: 0; }
+}
+
+/* Cabeçalho público em duas linhas: logo e ações acima, navegação rolável abaixo. */
+@media screen and (max-width: 760px) {
+  header:has(.header-inner) {
+    height: 80px;
+    min-height: 80px;
+  }
+  .header-inner {
+    display: grid;
+    width: calc(100% - 24px);
+    height: 80px;
+    min-height: 80px;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: center;
+    justify-content: initial;
+    grid-template-rows: 38px 34px;
+    gap: 1px 8px;
+    margin-inline: auto;
+  }
+  .header-inner .logo {
+    grid-column: 1;
+    grid-row: 1;
+    width: clamp(76px, 19vw, 118px);
+    height: 40px;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    object-fit: contain;
+  }
+  .header-inner > nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    order: initial;
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+    gap: clamp(12px, 4vw, 24px);
+    padding: 2px 0 5px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+  .header-inner > nav a {
+    width: auto;
+    right: auto;
+    flex: 0 0 auto;
+    padding: 4px 0;
+    font-size: clamp(13px, 3.5vw, 15px);
+    white-space: nowrap;
+  }
+  .header-inner > nav a.active::after { left: 50%; }
+  .header-actions {
+    grid-column: 3;
+    grid-row: 1;
+    justify-content: flex-end;
+    gap: 6px;
+    min-width: 0;
+    margin: 0;
+  }
+  .header-actions .btn-e { min-height: 38px; padding: 8px 10px; white-space: nowrap; }
+  .hero { margin-top: 80px; }
+
+  .categoria-produto-pagina,
+  .restaurantes-cliente-pagina { padding-inline: 14px; }
+  .pagina-categoria-produto,
+  .pagina-restaurantes-cliente { min-width: 0; }
+  .categoria-produto-grade,
+  .restaurantes-cliente-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-container { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+  .table-panel,
+  .card.tabela,
+  .tabela--card,
+  .ganhos-entregador { max-width: 100%; overflow-x: auto; overscroll-behavior-inline: contain; }
+}
+
+@media screen and (max-width: 520px) {
+  .header-inner { width: calc(100% - 20px); }
+  .header-actions .btn-e { min-height: 40px; padding-inline: 8px; font-size: 11px; }
+  .header-inner > nav { gap: 16px; }
+  .header-inner > nav a { font-size: 13px; }
+
+  .cliente-header:not([hidden]) { padding-inline: 10px; }
+  .cliente-nav { gap: 10px; scrollbar-width: none; }
+  .cliente-nav a { flex: 0 0 auto; }
+  .cliente-nav::-webkit-scrollbar { display: none; }
+  .cliente-usuario { min-width: 0; }
+
+  .categoria-produto-pagina,
+  .restaurantes-cliente-pagina { padding-inline: 12px; }
+  .categoria-produto-conteudo,
+  .restaurantes-cliente-conteudo { width: 100%; min-width: 0; }
+  .categoria-produto-cabecalho h1,
+  .restaurantes-cliente-conteudo h1 { font-size: clamp(28px, 8vw, 36px); }
+  .categoria-produto-grade,
+  .restaurantes-cliente-grade { grid-template-columns: minmax(0, 1fr); }
+  .categoria-produto-card,
+  .restaurante-cliente-card { width: 100%; max-width: 420px; margin-inline: auto; }
+
+  .restaurante-cliente-hero { min-height: 210px; }
+  .restaurante-cliente-hero h1 { font-size: clamp(30px, 9vw, 38px); }
+  .restaurante-cardapio-grade { grid-template-columns: minmax(0, 1fr); }
+  .restaurante-produto-card { width: min(100%, 320px); margin-inline: auto; }
+  .restaurante-avaliacoes { padding-inline: 12px; }
+  .restaurante-avaliacoes-grade { grid-template-columns: minmax(0, 1fr); }
+
+  .conta-sidebar { top: 116px; }
+  .conta-sidebar nav a,
+  .conta-sidebar nav button { min-height: 42px; }
+  .conta-dados-login,
+  .conta-painel,
+  .conta-login,
+  .conta-pagamentos,
+  .conta-enderecos,
+  .conta-avaliacoes,
+  .conta-privacidade { overflow-wrap: anywhere; }
+
+  .detalhe-modal-caixa { width: calc(100vw - 20px); max-width: 620px; max-height: calc(100dvh - 20px); overflow-y: auto; }
+  .modal-cadastro,
+  .modal-login,
+  .modal-recuperacao { padding: 10px; }
+  .modal-cadastro-caixa,
+  .modal-login-caixa,
+  .modal-recuperacao-caixa { width: 100%; max-width: 520px; max-height: calc(100dvh - 20px); overflow-y: auto; }
+
+  .owner-app > .content,
+  .entregador-conteudo { padding-inline: 12px; }
+  .contato-suporte form,
+  .config-grid,
+  .form-grid,
+  .restaurant-grid { grid-template-columns: minmax(0, 1fr) !important; }
+  .owner-footer nav,
+  .footer-container { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media screen and (max-width: 360px) {
+  .cliente-nav {
+    justify-content: space-between;
+    gap: 2px;
+    overflow-x: visible;
+  }
+  .cliente-nav a { font-size: 11.5px; padding-bottom: 4px; }
+}
+
+/* Regras globais de contenção para todos os layouts e componentes. */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+html,
+body { max-width: 100%; min-width: 0; }
+.header-inner a { width: auto; right: auto; }
+img,
+video,
+canvas,
+iframe { max-width: 100%; }
+input,
+select,
+textarea,
+button { min-width: 0; }
+table { max-width: 100%; }
+th,
+td { overflow-wrap: anywhere; }
+
+@media screen and (max-width: 360px) {
+  .cliente-hero { padding: 16px 10px; }
+  .cliente-hero-conteudo { width: 100%; max-width: 100%; min-width: 0; }
+  .cliente-hero h1 { max-width: 100%; font-size: 28px; line-height: 1.12; overflow-wrap: anywhere; }
+  .cliente-hero p { font-size: 14px; }
+  .busca-cliente { width: 100%; max-width: 100%; min-width: 0; }
+  .busca-cliente input { min-width: 0; padding-inline: 8px; font-size: 13px; }
+  .busca-cliente select { width: 92px; max-width: 92px; flex: 0 0 92px; padding-inline: 6px; font-size: 12px; }
+  .cliente-categorias { scrollbar-width: none; }
+  .cliente-categorias::-webkit-scrollbar { display: none; }
+}
+
+/* Cabeçalho da área do cliente em duas linhas nos aparelhos estreitos. */
+@media screen and (max-width: 920px) {
+  .cliente-header:not([hidden]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "logo usuario" "nav nav";
+    align-content: center;
+    justify-content: stretch;
+    align-items: center;
+    gap: 6px 8px;
+    padding: 6px 10px;
+    height: 116px;
+    min-height: 116px;
+  }
+  .cliente-header .cliente-logo { grid-area: logo; min-width: 0; }
+  .cliente-header .cliente-logo img {
+    width: 90px;
+    height: 48px;
+    object-fit: contain;
+    padding: 0;
+  }
+  .cliente-header .cliente-usuario {
+    grid-area: usuario;
+    min-width: 0;
+    gap: 5px;
+    font-size: 12px;
+  }
+  .cliente-header .cliente-avatar { width: 26px; height: 26px; flex: 0 0 26px; }
+  .cliente-header .perfil-botao { width: 30px; height: 30px; flex: 0 0 30px; }
+  .cliente-header .cliente-nav {
+    grid-area: nav;
+    display: flex;
+    justify-content: space-between;
+    gap: 3px;
+    width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .cliente-header .cliente-nav::-webkit-scrollbar { display: none; }
+  .cliente-header .cliente-nav a {
+    flex: 0 0 auto;
+    font-size: clamp(9px, 3vw, 12px);
+    line-height: 1.2;
+  }
+}
+
+@media screen and (min-width: 721px) and (max-width: 1180px) {
+  .cliente-header { gap: clamp(12px, 2vw, 28px); padding-inline: 14px; }
+  .cliente-header .cliente-logo img { width: clamp(90px, 10vw, 130px); }
+  .cliente-nav { gap: clamp(12px, 2.2vw, 30px); }
+  .cliente-nav a { font-size: clamp(13px, 1.4vw, 16px); white-space: nowrap; }
+}

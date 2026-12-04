@@ -14,10 +14,14 @@
     const perfilJaCadastrado = window.GarfooContas?.perfilDeEntregador(sessao)
         || sessao.perfilEntregador
         || (tipoDaConta === "entregador" ? sessao.dados : null);
+    const tipoVeiculoNormalizado = String(perfilJaCadastrado?.tipoVeiculo || "").trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const bicicleta = tipoVeiculoNormalizado.includes("bicicleta") || tipoVeiculoNormalizado.includes("bike");
     const perfilCompleto = perfil => Boolean(perfil?.tipoVeiculo && perfil.anoVeiculo && perfil.modeloVeiculo
-        && (String(perfil.tipoVeiculo).toLocaleLowerCase("pt-BR") === "bicicleta" || (perfil.placaVeiculo && perfil.numeroCnhEntregador)));
-    if (perfilCompleto(perfilJaCadastrado)) {
-        sessao.perfilEntregador ||= perfilJaCadastrado;
+        && (bicicleta || (perfil.placaVeiculo && perfil.numeroCnhEntregador)));
+    const perfilJaPossuiDados = Boolean(perfilJaCadastrado?.tipoVeiculo || perfilJaCadastrado?.anoVeiculo || perfilJaCadastrado?.modeloVeiculo);
+    if (tipoDaConta === "entregador" || perfilCompleto(perfilJaCadastrado)
+        || (modoAtivo === "entregador" && perfilJaPossuiDados)) {
+        if (perfilJaCadastrado) sessao.perfilEntregador ||= perfilJaCadastrado;
         sessao.modoAtivo = "entregador";
         localStorage.setItem("garfooUsuarioLogado", JSON.stringify(sessao));
         window.location.replace("entregadorComLogin.html");
@@ -69,9 +73,8 @@
         // foto e dados de perfil do cliente não devem ser herdados.
         sessao.perfilEntregador = { ...dadosVeiculo };
         sessao.perfis = [...new Set([...(sessao.perfis || []), "cliente", "entregador"])];
-        sessao.modoAtivo = "cliente";
-        window.GarfooContas?.salvarConta(sessao);
         sessao.modoAtivo = "entregador";
+        window.GarfooContas?.salvarConta(sessao);
         localStorage.setItem("garfooUsuarioLogado", JSON.stringify(sessao));
         window.location.assign("entregadorComLogin.html");
     });

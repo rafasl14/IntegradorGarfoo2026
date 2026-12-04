@@ -33,7 +33,7 @@ body.modal-cadastro-aberto {
 }
 .modal-cadastro-caixa.cadastro-proprietario,
 .modal-cadastro-caixa.cadastro-entregador {
-  background: #fff1e5;
+  background: #fff;
 }
 .modal-cadastro-caixa h2 {
   margin-bottom: 10px;

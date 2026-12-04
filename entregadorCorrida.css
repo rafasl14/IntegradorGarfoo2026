@@ -18,3 +18,23 @@
 .status.entregue { background: #e6f7e9; color: var(--driver-green); }
 .status.andamento { background: #fff2e8; color: var(--driver-orange); }
 @media(max-width:720px) { .pagina-cabecalho { align-items: stretch; flex-direction: column; }.corrida-card footer { display: grid; grid-template-columns: minmax(0,1fr) auto; justify-content: stretch; gap: 9px; }.corrida-card footer > :first-child { grid-column: 1 / -1; }.corrida-card p b { display: block; margin-bottom: 3px; }.filtros-corridas button { flex: 1 1 auto; min-height: 40px; }.botao-voltar { white-space: nowrap; } }
+
+/* Mantém o rodapé no fim da janela quando o histórico está vazio ou curto. */
+body.entregador-pagina-corridas,
+body.entregador-pagina-corridas .entregador-layout {
+  min-height: 100vh;
+}
+
+body.entregador-pagina-corridas .entregador-conteudo {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+body.entregador-pagina-corridas .entregador-area {
+  flex: 1 0 auto;
+}
+
+body.entregador-pagina-corridas .entregador-conteudo > .footer {
+  margin-top: auto;
+}

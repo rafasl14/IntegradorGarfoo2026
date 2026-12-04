@@ -41,9 +41,9 @@
       const identificador = formulario.elements.namedItem('usuario').value.trim();
       const senha = formulario.elements.namedItem('senha').value;
       const mensagem = modal.querySelector('.modal-login-mensagem');
-      let conta = await window.GarfooContas?.localizarAdministrador(identificador, senha) || null;
+      let conta = window.GarfooContas?.localizarConta(identificador, senha) || null;
+      if (!conta) conta = await window.GarfooContas?.localizarAdministrador(identificador, senha) || null;
       if (!conta) conta = await window.GarfooContas?.localizarUsuarioJSON(identificador, senha) || null;
-      if (!conta) conta = window.GarfooContas?.localizarConta(identificador, senha) || null;
       if (!conta) {
         try {
           const atual = JSON.parse(localStorage.getItem('garfooUsuarioLogado') || 'null');
@@ -66,7 +66,9 @@
         mensagem.textContent = 'E-mail/CPF ou senha não conferem.';
         return;
       }
-      conta.modoAtivo = window.GarfooContas?.tipoDaConta(conta) || conta.tipo;
+      conta.modoAtivo = window.GarfooContas?.modoAtivoDaConta(conta)
+        || window.GarfooContas?.tipoDaConta(conta)
+        || conta.tipo;
       conta.autenticadoEm = new Date().toISOString();
       try {
         sessionStorage.removeItem('garfooClienteNovoSemLogin');

@@ -15,7 +15,8 @@
         return tipo;
     }
     function destinoDaConta(conta) {
-        return destinos[tipoDaConta(conta)] || null;
+        const modoAtivo = modoAtivoDaConta(conta);
+        return destinos[modoAtivo] || destinos[tipoDaConta(conta)] || null;
     }
 
     function lerContas() {
@@ -61,6 +62,12 @@
         lerContas().filter(registro => mesmaPessoa(conta, registro)).forEach(registro => perfis.add(tipoDaConta(registro)));
         return [...perfis].filter(tipo => ["cliente", "entregador", "proprietario"].includes(tipo));
     }
+    function modoAtivoDaConta(conta) {
+        const principal = tipoDaConta(conta);
+        const selecionado = tipoDaConta({ tipo: conta?.modoAtivo });
+        if (!selecionado || selecionado === principal) return principal;
+        return perfisDaConta(conta).includes(selecionado) ? selecionado : principal;
+    }
     function salvarConta(conta) {
         const contas = lerContas();
         const tipo = String(conta?.tipo || "");
@@ -76,13 +83,18 @@
         const entrada = String(identificador || "").trim();
         const emailEntrada = entrada.toLocaleLowerCase("pt-BR");
         const cpfEntrada = entrada.replace(/\D/g, "");
-        return lerContas().find(conta => {
+        const contas = lerContas();
+        for (let indice = contas.length - 1; indice >= 0; indice -= 1) {
+            const conta = contas[indice];
             const dados = conta?.dados || {};
             const corresponde = emailEntrada.includes("@")
                 ? emailConta(conta) === emailEntrada
                 : cpfEntrada.length === 11 && cpfConta(conta) === cpfEntrada;
-            return corresponde && String(dados.senhaUsuario || "") === String(senha || "") && destinoDaConta(conta);
-        }) || null;
+            if (corresponde && String(dados.senhaUsuario || "") === String(senha || "") && destinoDaConta(conta)) {
+                return conta;
+            }
+        }
+        return null;
     }
     async function localizarAdministrador(identificador, senha) {
         const entrada = String(identificador || "").trim();
@@ -169,5 +181,5 @@
             return null;
         }
     }
-    window.GarfooContas = { destinos, lerContas, salvarConta, localizarConta, localizarAdministrador, localizarUsuarioJSON, tipoDaConta, destinoDaConta, perfilDeEntregador, perfilDeProprietario, perfisDaConta };
+    window.GarfooContas = { destinos, lerContas, salvarConta, localizarConta, localizarAdministrador, localizarUsuarioJSON, tipoDaConta, modoAtivoDaConta, destinoDaConta, perfilDeEntregador, perfilDeProprietario, perfisDaConta };
 })();

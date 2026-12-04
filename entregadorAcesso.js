@@ -8,12 +8,14 @@
     const perfis = new Set(window.GarfooContas?.perfisDaConta(sessao) || [tipoPrincipal, ...(sessao?.perfis || [])]);
     const perfilEntregador = window.GarfooContas?.perfilDeEntregador(sessao)
         || sessao?.perfilEntregador || (tipoPrincipal === "entregador" ? sessao?.dados : null);
-    const bicicleta = String(perfilEntregador?.tipoVeiculo || "").trim().toLocaleLowerCase("pt-BR") === "bicicleta";
+    const tipoVeiculoNormalizado = String(perfilEntregador?.tipoVeiculo || "").trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const bicicleta = tipoVeiculoNormalizado.includes("bicicleta") || tipoVeiculoNormalizado.includes("bike");
     const temCadastroEntregadorCompleto = Boolean(perfilEntregador?.tipoVeiculo
         && perfilEntregador?.anoVeiculo && perfilEntregador?.modeloVeiculo
         && (bicicleta || (perfilEntregador?.placaVeiculo && perfilEntregador?.numeroCnhEntregador)));
 
-    if (temCadastroEntregadorCompleto) {
+    if (tipoPrincipal === "entregador" || temCadastroEntregadorCompleto) {
+        if (perfilEntregador) sessao.perfilEntregador ||= perfilEntregador;
         if (sessao.modoAtivo !== "entregador") {
             sessao.modoAtivo = "entregador";
             localStorage.setItem("garfooUsuarioLogado", JSON.stringify(sessao));

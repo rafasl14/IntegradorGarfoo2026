@@ -26,8 +26,10 @@
     botao.title = "Trocar modo";
     componente.hidden = false;
 
-    const campoVeiculoCompleto = perfil => Boolean(perfil?.tipoVeiculo && perfil.anoVeiculo && perfil.modeloVeiculo
-        && (String(perfil.tipoVeiculo).toLocaleLowerCase("pt-BR") === "bicicleta" || (perfil.placaVeiculo && perfil.numeroCnhEntregador)));
+    const campoVeiculoCompleto = perfil => tipoConta === "entregador" || Boolean(perfil?.tipoVeiculo && perfil.anoVeiculo && perfil.modeloVeiculo
+        && ((String(perfil.tipoVeiculo).trim().toLocaleLowerCase("pt-BR").normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes("bicicleta")
+            || String(perfil.tipoVeiculo).trim().toLocaleLowerCase("pt-BR").includes("bike"))
+            || (perfil.placaVeiculo && (perfil.numeroCnhEntregador || perfil.cnhEntregador || perfil.cnh))));
     const campoRestauranteCompleto = perfil => Boolean(perfil?.nomeRes && (perfil.cnpj || perfil.cnpjProprie));
     const veiculo = window.GarfooContas?.perfilDeEntregador(usuario) || usuario.perfilEntregador || (tipoConta === "entregador" ? usuario.dados : null);
     const restaurante = window.GarfooContas?.perfilDeProprietario(usuario) || usuario.perfilProprietario || (tipoConta === "proprietario" ? usuario.dados : null);
