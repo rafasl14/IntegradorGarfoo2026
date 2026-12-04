@@ -28,15 +28,11 @@ botaoTodosPedidos?.addEventListener("click", () => {
 
 const coordenadasRota = {
     entregador: { lat: -18.9078, lng: -48.2824 },
-    restaurante: { lat: -18.9146, lng: -48.2750 },
-    cliente: { lat: -18.9228, lng: -48.2638 }
+    restaurante: null,
+    cliente: null
 };
 
-const pontosRota = [
-    coordenadasRota.entregador,
-    coordenadasRota.restaurante,
-    coordenadasRota.cliente
-];
+const pontosRota = [coordenadasRota.entregador];
 
 const mapaRota = document.querySelector("[data-mapa-rota]");
 const mapaFallback = document.querySelector("[data-mapa-fallback]");
@@ -45,7 +41,7 @@ const tokenMapbox = window.GARFOO_MAPA_CONFIG?.mapboxAccessToken?.trim();
 let mapaMapbox;
 let mapaAlternativo;
 let linhaAlternativa;
-let coordenadasAlternativas = pontosRota.map(ponto => [ponto.lat, ponto.lng]);
+let coordenadasAlternativas = [];
 let corridaAceita = false;
 let rotaCalculada;
 let geometriaRotaCarregada = false;
@@ -61,11 +57,82 @@ let simulacaoIniciada = false;
 const tipoVeiculo = String(sessaoEntregador.perfilEntregador?.tipoVeiculo || dadosEntregador.tipoVeiculo || "moto").trim().toLocaleLowerCase("pt-BR");
 const veiculoBicicleta = tipoVeiculo === "bicicleta";
 const linkMapa = document.querySelector("[data-link-mapa]");
-if (linkMapa) {
+let filaGeocodificacaoLivre = Promise.resolve();
+let geocodificacaoLivreDisponivelEm = 0;
+const chaveCacheGeocodificacao = "garfoo-geocodificacoes-endereco-v1";
+
+function normalizarEnderecoParaBusca(endereco) {
+    const limpo = String(endereco || "").replace(/\s+/g, " ").replace(/\n/g, ", ").trim();
+    if (!limpo || /endereço.*(?:informado|não cadastrado)/i.test(limpo)) return "";
+    return /brasil/i.test(limpo) ? limpo : `${limpo}, Brasil`;
+}
+
+function lerCacheGeocodificacao() {
+    try { return JSON.parse(localStorage.getItem(chaveCacheGeocodificacao) || "{}"); }
+    catch { return {}; }
+}
+
+function guardarCacheGeocodificacao(cache) {
+    try { localStorage.setItem(chaveCacheGeocodificacao, JSON.stringify(cache)); }
+    catch (erro) { console.warn("Não foi possível salvar o cache de endereços:", erro); }
+}
+
+async function consultarNominatim(query) {
+    const consulta = filaGeocodificacaoLivre.then(async () => {
+        const espera = Math.max(0, geocodificacaoLivreDisponivelEm - Date.now());
+        if (espera) await new Promise(resolve => setTimeout(resolve, espera));
+        geocodificacaoLivreDisponivelEm = Date.now() + 1100;
+        const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q=${encodeURIComponent(query)}`;
+        const resposta = await fetch(url, { headers: { Accept: "application/json" } });
+        if (!resposta.ok) throw new Error("O serviço de endereços não respondeu.");
+        const resultados = await resposta.json();
+        if (!resultados[0]) throw new Error("Endereço não encontrado.");
+        return { lat: Number(resultados[0].lat), lng: Number(resultados[0].lon) };
+    });
+    filaGeocodificacaoLivre = consulta.catch(() => {});
+    return consulta;
+}
+
+async function geocodificarEndereco(endereco) {
+    const query = normalizarEnderecoParaBusca(endereco);
+    if (!query) throw new Error("O pedido não tem um endereço de entrega cadastrado.");
+    const cache = lerCacheGeocodificacao();
+    const chave = query.toLocaleLowerCase("pt-BR");
+    if (cache[chave] && Number.isFinite(cache[chave].lat) && Number.isFinite(cache[chave].lng)) return cache[chave];
+
+    if (tokenMapbox) {
+        try {
+            const url = `https://api.mapbox.com/geocoding/v5/mapbox.places/${encodeURIComponent(query)}.json?access_token=${encodeURIComponent(tokenMapbox)}&country=br&language=pt&limit=1&proximity=-48.2824,-18.9078`;
+            const resposta = await fetch(url);
+            const dados = await resposta.json();
+            const centro = dados.features?.[0]?.center;
+            if (resposta.ok && Array.isArray(centro) && centro.length === 2) {
+                const coordenadas = { lng: Number(centro[0]), lat: Number(centro[1]) };
+                cache[chave] = coordenadas;
+                guardarCacheGeocodificacao(cache);
+                return coordenadas;
+            }
+        } catch (erro) {
+            console.warn("Mapbox não localizou o endereço; tentando outro serviço:", erro);
+        }
+    }
+
+    const coordenadas = await consultarNominatim(query);
+    cache[chave] = coordenadas;
+    guardarCacheGeocodificacao(cache);
+    return coordenadas;
+}
+
+function atualizarLinkMapa(corrida) {
+    if (!linkMapa) return;
     const origem = `${coordenadasRota.entregador.lat},${coordenadasRota.entregador.lng}`;
-    const destino = `${coordenadasRota.cliente.lat},${coordenadasRota.cliente.lng}`;
-    const paradaRestaurante = `${coordenadasRota.restaurante.lat},${coordenadasRota.restaurante.lng}`;
-    linkMapa.href = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origem)}&destination=${encodeURIComponent(destino)}&waypoints=${encodeURIComponent(paradaRestaurante)}&travelmode=driving`;
+    const destino = normalizarEnderecoParaBusca(corrida?.enderecoCliente);
+    const retirada = normalizarEnderecoParaBusca(corrida?.enderecoRestaurante);
+    if (!destino || !retirada) {
+        linkMapa.removeAttribute("href");
+        return;
+    }
+    linkMapa.href = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origem)}&destination=${encodeURIComponent(destino)}&waypoints=${encodeURIComponent(retirada)}&travelmode=driving`;
 }
 
 function mostrarFallbackMapa(mensagem) {
@@ -205,36 +272,69 @@ function ocultarMarcadoresERota() {
     }
 }
 
-function usarCorridaAceitaAtual() {
+async function usarCorridaAceitaAtual() {
     const corrida = window.GarfooCorridas?.obterAtual();
     if (!corrida) return;
     etapaRota = corrida.status;
     corridaAceita = true;
     geometriaRotaCarregada = false;
-    coordenadasRota.restaurante = corrida.restauranteCoord;
-    coordenadasRota.cliente = corrida.clienteCoord;
-    pontosRota.splice(0, pontosRota.length, coordenadasRota.entregador, coordenadasRota.restaurante, coordenadasRota.cliente);
-    const inicio = [coordenadasRota.entregador.lat, coordenadasRota.entregador.lng];
-    const retirada = [coordenadasRota.restaurante.lat, coordenadasRota.restaurante.lng];
-    const entrega = [coordenadasRota.cliente.lat, coordenadasRota.cliente.lng];
-    marcadorEntregadorMapbox?.setLngLat([inicio[1], inicio[0]]);
-    marcadorRestauranteMapbox?.setLngLat([retirada[1], retirada[0]]);
-    marcadorClienteMapbox?.setLngLat([entrega[1], entrega[0]]);
-    marcadorEntregadorLeaflet?.setLatLng(inicio);
-    marcadorRestauranteLeaflet?.setLatLng(retirada);
-    marcadorClienteLeaflet?.setLatLng(entrega);
-    coordenadasAlternativas = [inicio, retirada, entrega];
-    if (linkMapa) {
-        const origem = `${coordenadasRota.entregador.lat},${coordenadasRota.entregador.lng}`;
-        const destino = `${coordenadasRota.cliente.lat},${coordenadasRota.cliente.lng}`;
-        const parada = `${coordenadasRota.restaurante.lat},${coordenadasRota.restaurante.lng}`;
-        linkMapa.href = `https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(origem)}&destination=${encodeURIComponent(destino)}&waypoints=${encodeURIComponent(parada)}&travelmode=driving`;
+    rotaCalculada = null;
+    coordenadasAlternativas = [];
+    const resumo = document.querySelector("[data-resumo-rota]");
+    if (resumo) resumo.textContent = "Calculando rota para este endereço...";
+    if (elevacaoRota) elevacaoRota.textContent = "Localizando o endereço de entrega do pedido...";
+    atualizarLinkMapa(corrida);
+
+    try {
+        const [restaurante, cliente] = await Promise.all([
+            geocodificarEndereco(corrida.enderecoRestaurante),
+            geocodificarEndereco(corrida.enderecoCliente)
+        ]);
+        const corridaAtual = window.GarfooCorridas?.obterAtual();
+        if (!corridaAtual || String(corridaAtual.id) !== String(corrida.id)) return;
+
+        coordenadasRota.restaurante = restaurante;
+        coordenadasRota.cliente = cliente;
+        pontosRota.splice(0, pontosRota.length, coordenadasRota.entregador, restaurante, cliente);
+        const inicio = [coordenadasRota.entregador.lat, coordenadasRota.entregador.lng];
+        const retirada = [restaurante.lat, restaurante.lng];
+        const entrega = [cliente.lat, cliente.lng];
+        garantirMarcadoresMapbox();
+        if (mapaAlternativo && !marcadorRestauranteLeaflet) {
+            marcadorRestauranteLeaflet = L.marker(retirada).bindPopup("Restaurante — ponto de coleta");
+        }
+        if (mapaAlternativo && !marcadorClienteLeaflet) {
+            marcadorClienteLeaflet = L.marker(entrega).bindPopup("Cliente — endereço deste pedido");
+        }
+        marcadorEntregadorMapbox?.setLngLat([inicio[1], inicio[0]]);
+        marcadorRestauranteMapbox?.setLngLat([retirada[1], retirada[0]]);
+        marcadorClienteMapbox?.setLngLat([entrega[1], entrega[0]]);
+        marcadorEntregadorLeaflet?.setLatLng(inicio);
+        marcadorRestauranteLeaflet?.setLatLng(retirada);
+        marcadorClienteLeaflet?.setLatLng(entrega);
+        coordenadasAlternativas = [inicio, retirada, entrega];
+        atualizarLinkMapa(corrida);
+        if (mapaMapbox?.getSource("rota-entrega")) {
+            mapaMapbox.getSource("rota-entrega").setData({
+                type: "Feature", properties: {},
+                geometry: { type: "LineString", coordinates: pontosRota.map(ponto => [ponto.lng, ponto.lat]) }
+            });
+        }
+        ativarRotaAceita();
+        recalcularRotaComLocalizacao();
+    } catch (erro) {
+        console.error("Não foi possível calcular a rota para o endereço do pedido:", erro);
+        if (mapaMapbox?.getLayer("rota-entrega-linha")) mapaMapbox.setLayoutProperty("rota-entrega-linha", "visibility", "none");
+        if (mapaAlternativo && linhaAlternativa) {
+            mapaAlternativo.removeLayer(linhaAlternativa);
+            linhaAlternativa = null;
+        }
+        [marcadorEntregadorMapbox, marcadorRestauranteMapbox, marcadorClienteMapbox].forEach(marcador => {
+            if (marcador) marcador.getElement().style.visibility = "hidden";
+        });
+        if (resumo) resumo.textContent = "Endereço do pedido não localizado";
+        if (elevacaoRota) elevacaoRota.textContent = erro.message || "Confira o endereço de entrega salvo no pedido.";
     }
-    if (mapaMapbox?.getSource("rota-entrega")) {
-        mapaMapbox.getSource("rota-entrega").setData({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: pontosRota.map(ponto => [ponto.lng, ponto.lat]) } });
-    }
-    ativarRotaAceita();
-    recalcularRotaComLocalizacao();
 }
 
 window.addEventListener("garfoo:corrida-aceita", usarCorridaAceitaAtual);
@@ -319,7 +419,7 @@ function iniciarMapaAlternativo(container, mensagem) {
     const mapaDiv = document.createElement("div");
     mapaDiv.style.cssText = "position:absolute;inset:0;width:100%;height:100%";
     container.replaceChildren(mapaDiv);
-    mapaAlternativo = L.map(mapaDiv).setView([coordenadasRota.restaurante.lat, coordenadasRota.restaurante.lng], 14);
+    mapaAlternativo = L.map(mapaDiv).setView([coordenadasRota.entregador.lat, coordenadasRota.entregador.lng], 13);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
@@ -327,11 +427,19 @@ function iniciarMapaAlternativo(container, mensagem) {
     marcadorEntregadorLeaflet = L.marker([coordenadasRota.entregador.lat, coordenadasRota.entregador.lng], {
         icon: L.divIcon({ className: "marcador-rota-leaflet marcador-motoboy", html: criarIconeEntregador(), iconSize: [40, 40], iconAnchor: [20, 20] })
     }).bindPopup("Entregador");
-    marcadorRestauranteLeaflet = L.marker([coordenadasRota.restaurante.lat, coordenadasRota.restaurante.lng]).bindPopup("Restaurante — ponto de coleta");
-    marcadorClienteLeaflet = L.marker([coordenadasRota.cliente.lat, coordenadasRota.cliente.lng]).bindPopup("Cliente");
+    if (coordenadasRota.restaurante) {
+        marcadorRestauranteLeaflet = L.marker([coordenadasRota.restaurante.lat, coordenadasRota.restaurante.lng]).bindPopup("Restaurante — ponto de coleta");
+    }
+    if (coordenadasRota.cliente) {
+        marcadorClienteLeaflet = L.marker([coordenadasRota.cliente.lat, coordenadasRota.cliente.lng]).bindPopup("Cliente — endereço deste pedido");
+    }
     if (mapaFallback) mapaFallback.hidden = true;
     if (elevacaoRota) elevacaoRota.textContent = corridaAceita ? "Buscando o caminho da corrida aceita..." : mensagem;
 
+    if (!corridaAceita || !geometriaRotaCarregada) {
+        if (elevacaoRota) elevacaoRota.textContent = "Aceite uma corrida para calcular a rota pelo endereço do pedido.";
+        return;
+    }
     const pontos = pontosRota.map(ponto => `${ponto.lng},${ponto.lat}`).join(";");
     fetch(`https://router.project-osrm.org/route/v1/driving/${pontos}?overview=full&geometries=geojson`)
         .then(resposta => {
@@ -377,6 +485,37 @@ function carregarMapbox() {
     document.head.appendChild(script);
 }
 
+function criarMarcadorMapbox(ponto, rotulo, titulo, tipo) {
+    if (!ponto || !mapaMapbox) return null;
+    const elemento = document.createElement("div");
+    elemento.className = "marcador-rota-mapbox";
+    if (tipo === "entregador") {
+        elemento.classList.add("marcador-motoboy");
+        elemento.innerHTML = criarIconeEntregador();
+    } else {
+        elemento.textContent = rotulo;
+    }
+    elemento.setAttribute("aria-label", titulo);
+    elemento.style.visibility = "hidden";
+    return new mapboxgl.Marker({ element: elemento })
+        .setLngLat([ponto.lng, ponto.lat])
+        .setPopup(new mapboxgl.Popup({ offset: 18 }).setText(titulo))
+        .addTo(mapaMapbox);
+}
+
+function garantirMarcadoresMapbox() {
+    if (!mapaMapbox || !window.mapboxgl) return;
+    if (!marcadorEntregadorMapbox) {
+        marcadorEntregadorMapbox = criarMarcadorMapbox(coordenadasRota.entregador, "🏍️", "Entregador — início da rota", "entregador");
+    }
+    if (coordenadasRota.restaurante && !marcadorRestauranteMapbox) {
+        marcadorRestauranteMapbox = criarMarcadorMapbox(coordenadasRota.restaurante, "R", "Restaurante — coleta do pedido", "restaurante");
+    }
+    if (coordenadasRota.cliente && !marcadorClienteMapbox) {
+        marcadorClienteMapbox = criarMarcadorMapbox(coordenadasRota.cliente, "C", "Cliente — endereço deste pedido", "cliente");
+    }
+}
+
 function inicializarMapaRota() {
     const container = document.getElementById("mapa-rota-mapbox");
     if (!window.mapboxgl || !container) {
@@ -388,7 +527,7 @@ function inicializarMapaRota() {
     mapaMapbox = new mapboxgl.Map({
         container,
         style: "mapbox://styles/mapbox/streets-v12",
-        center: [coordenadasRota.restaurante.lng, coordenadasRota.restaurante.lat],
+        center: [coordenadasRota.entregador.lng, coordenadasRota.entregador.lat],
         zoom: 13
     });
     let estiloCarregado = false;
@@ -397,39 +536,19 @@ function inicializarMapaRota() {
         if (!estiloCarregado) mostrarMapaAlternativo("Mapa alternativo carregado; verifique o token ou a conexão do Mapbox.");
     });
     mapaMapbox.addControl(new mapboxgl.NavigationControl({ showCompass: false }), "top-right");
-
-    [
-        { ponto: coordenadasRota.entregador, rotulo: "🏍️", titulo: "Entregador — início da rota" },
-        { ponto: coordenadasRota.restaurante, rotulo: "R", titulo: "Restaurante — coleta do pedido" },
-        { ponto: coordenadasRota.cliente, rotulo: "C", titulo: "Cliente" }
-    ].forEach(({ ponto, rotulo, titulo }) => {
-        const marcador = document.createElement("div");
-        marcador.className = "marcador-rota-mapbox";
-        if (titulo.startsWith("Entregador")) marcador.classList.add("marcador-motoboy");
-        if (titulo.startsWith("Entregador")) marcador.innerHTML = criarIconeEntregador();
-        else marcador.textContent = rotulo;
-        marcador.setAttribute("aria-label", titulo);
-        marcador.style.visibility = "hidden";
-        const instanciaMarcador = new mapboxgl.Marker({ element: marcador })
-            .setLngLat([ponto.lng, ponto.lat])
-            .setPopup(new mapboxgl.Popup({ offset: 18 }).setText(titulo))
-            .addTo(mapaMapbox);
-        if (titulo.startsWith("Entregador")) marcadorEntregadorMapbox = instanciaMarcador;
-        else if (titulo.startsWith("Restaurante")) marcadorRestauranteMapbox = instanciaMarcador;
-        else marcadorClienteMapbox = instanciaMarcador;
-    });
+    garantirMarcadoresMapbox();
 
     mapaMapbox.on("load", async () => {
         estiloCarregado = true;
         mapaFallback.hidden = true;
-        const rotaDireta = {
+        const rotaDireta = corridaAceita && geometriaRotaCarregada ? {
             type: "Feature",
             properties: {},
             geometry: {
                 type: "LineString",
                 coordinates: pontosRota.map(ponto => [ponto.lng, ponto.lat])
             }
-        };
+        } : { type: "FeatureCollection", features: [] };
         mapaMapbox.addSource("rota-entrega", { type: "geojson", data: rotaDireta });
         mapaMapbox.addLayer({
             id: "rota-entrega-linha",
@@ -438,8 +557,8 @@ function inicializarMapaRota() {
             layout: { "line-cap": "round", "line-join": "round", "visibility": corridaAceita ? "visible" : "none" },
             paint: { "line-color": "#e85c05", "line-width": 5, "line-dasharray": [2, 1] }
         });
-        if (!corridaAceita) {
-            if (elevacaoRota) elevacaoRota.textContent = "Aceite uma corrida para exibir os pontos e o caminho.";
+        if (!corridaAceita || !geometriaRotaCarregada) {
+            if (elevacaoRota) elevacaoRota.textContent = "Aceite uma corrida para calcular a rota pelo endereço do pedido.";
             return;
         }
         const pontos = pontosRota.map(ponto => `${ponto.lng},${ponto.lat}`).join(";");
