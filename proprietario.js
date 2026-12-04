@@ -195,6 +195,9 @@
     const possibleNames = [
       savedUser?.dados?.nomeUsuario,
       savedUser?.nomeUsuario,
+      savedUser?.dados?.nomeCompleto,
+      savedUser?.nomeCompleto,
+      savedUser?.perfilProprietario?.nomeUsuario,
       savedUser?.dados?.nomeCompletoUsuario,
       savedUser?.nomeCompletoUsuario,
       savedUser?.dados?.nomeCadastro,
@@ -452,7 +455,7 @@
       const perfilInicial = savedUser?.perfilProprietario || {};
       const avatarInicial = $("#topbar-avatar");
       if (avatarInicial) {
-        avatarInicial.src = perfilInicial.linkLogoRes || savedUser?.dados?.fotoUsuario || "./Fotos/logoFooter.png";
+      avatarInicial.src = perfilInicial.linkLogoRes || "./Fotos/logoFooter.png";
         avatarInicial.alt = perfilInicial.nomeRes
           ? `Logo do restaurante ${perfilInicial.nomeRes}`
           : `Perfil de ${state.ownerName}`;
@@ -529,7 +532,7 @@
       state.ownerName = getOwnerName(savedUser, owner);
       renderOwnerName();
 
-      $("#topbar-avatar").src = savedUser?.perfilProprietario?.linkLogoRes || base?.linkLogoRes || savedUser?.dados?.fotoUsuario || owner?.fotoUsuario || owner?.linkFotoUsuario || "./Fotos/logoFooter.png";
+      $("#topbar-avatar").src = savedUser?.perfilProprietario?.linkLogoRes || base?.linkLogoRes || "./Fotos/logoFooter.png";
 
       const savedIndex = JSON.parse(
         localStorage.getItem(RESTAURANTS_KEY) || "null"
