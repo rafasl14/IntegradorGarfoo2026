@@ -206,7 +206,12 @@
     ];
 
     const name = possibleNames.find(value =>
-      typeof value === "string" && value.trim() && !value.includes("@")
+      typeof value === "string" &&
+      value.trim() &&
+      !value.includes("@") &&
+      !["proprietario", "proprietário", "owner"].includes(
+        value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR")
+      )
     );
 
     return name ? name.trim() : "Proprietário";
@@ -437,13 +442,13 @@
 
     async function init() {
     try {
-            const savedUser = JSON.parse(
+      const savedUser = JSON.parse(
         localStorage.getItem("garfooUsuarioLogado") || "null"
       );
 
+      // Mostra os dados da conta imediatamente enquanto carrega o cadastro do restaurante.
       state.ownerName = getOwnerName(savedUser);
       renderOwnerName();
-
       const perfilInicial = savedUser?.perfilProprietario || {};
       const avatarInicial = $("#topbar-avatar");
       if (avatarInicial) {
@@ -456,6 +461,22 @@
       if (nomeRestauranteInicial && perfilInicial.nomeRes) {
         nomeRestauranteInicial.textContent = perfilInicial.nomeRes;
       }
+
+      const data = await fetch("cardapios_restaurantes.json", { cache: "no-store" })
+        .then(response => {
+          if (!response.ok) throw new Error("Falha ao carregar o JSON");
+          return response.json();
+        });
+      state.data = data;
+
+      const loginEmail = String(savedUser?.dados?.emailUsuario || savedUser?.emailUsuario || "")
+        .trim().toLocaleLowerCase("pt-BR");
+      const loginCpf = String(savedUser?.dados?.cpf || savedUser?.dados?.cpfUsuario || savedUser?.cpf || savedUser?.cpfUsuario || "")
+        .replace(/\D/g, "");
+      const annaLaura = loginEmail === "annalaura.csilva@gmail.com" || loginCpf === "84873331170";
+      state.isAnnaLaura = annaLaura;
+
+      const restaurantId = new URLSearchParams(location.search).get("restaurante");
 
       const ownerId = annaLaura ? 137 : Number(
         savedUser?.perfilProprietario?.codProprie || savedUser?.dados?.codProprie || savedUser?.codProprie || savedUser?.id || 0
@@ -499,8 +520,10 @@
         }
       }
 
-      const owner = data.usuarios?.find(
-        user => user.codUsuario === ownerId
+      const owner = data.usuarios?.find(user =>
+        Number(user.codUsuario) === ownerId ||
+        Number(user.codProprie) === ownerId ||
+        (annaLaura && String(user.emailUsuario || "").trim().toLocaleLowerCase("pt-BR") === loginEmail)
       );
 
       state.ownerName = getOwnerName(savedUser, owner);
