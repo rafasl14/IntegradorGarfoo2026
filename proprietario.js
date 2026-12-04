@@ -1211,67 +1211,20 @@
     $("#item-dialog").showModal();
   }
 
-  const helpItems = [
-    [
-      "Um cliente pediu um prato que houve um imprevisto na cozinha. O que faço?",
-      "Abra os detalhes do pedido no painel e clique em Cancelar Pedido. Faça isso o quanto antes para avisar o cliente imediatamente."
-    ],
-    [
-      "Meu restaurante aparece como fechado para os clientes, como abro?",
-      "Verifique se o status do restaurante está como Aberto e se o horário atual está dentro do período cadastrado."
-    ],
-    [
-      "Onde vejo quanto meu restaurante faturou?",
-      "Na tela de Relatórios você acompanha receitas diária, mensal e anual, além do total de pedidos."
-    ],
-    [
-      "Como altero o horário de funcionamento do restaurante?",
-      "Acesse Configurações e ajuste o horário de funcionamento. Fora desse período, a loja fecha automaticamente."
-    ],
-    [
-      "Preciso fechar o restaurante mais cedo. O que faço?",
-      "Na página Meu restaurante, altere o status para Pausado. A loja deixa de receber pedidos imediatamente."
-    ],
-    [
-      "Como cadastro prato ou bebida?",
-      "Acesse Cardápio, clique em Novo prato e informe nome, descrição, preço, categoria e imagem."
-    ],
-    [
-      "Acabou um ingrediente",
-      "Pause o item no cardápio para ocultá-lo temporariamente, sem apagar preço, foto ou descrição."
-    ],
-    [
-      "Como altero preço ou descrição?",
-      "No Cardápio, clique no ícone de editar do item desejado, atualize os dados e salve."
-    ],
-    [
-      "Preciso aceitar pedidos manualmente?",
-      "Não. Os pedidos entram automaticamente na fila do painel para a cozinha iniciar o preparo."
-    ],
-    [
-      "Onde vejo observações do cliente?",
-      "As observações registradas pelo cliente aparecem nos detalhes do pedido."
-    ],
-    [
-      "Recebi um comentário ofensivo ou desrespeitoso nas avaliações. O que acontece?",
-      "O Garfoo não permite comentários ofensivos. Avaliações com conteúdo impróprio são removidas da plataforma."
-    ]
-  ];
-
   function renderHelp(search = "") {
-    if (!$("#help-list")) return;
+    const list = $("#help-list");
+    if (!list) return;
 
-    const items = helpItems.filter(([title, text]) =>
-      `${title} ${text}`.toLowerCase().includes(search.toLowerCase())
-    );
+    const term = String(search || "").trim().toLocaleLowerCase("pt-BR");
+    let visible = 0;
+    list.querySelectorAll("[data-help-item]").forEach(item => {
+      const matches = item.textContent.toLocaleLowerCase("pt-BR").includes(term);
+      item.hidden = !matches;
+      if (matches) visible += 1;
+    });
 
-    $("#help-list").innerHTML = items.map(([title, text]) => `
-      <details class="panel help-item">
-        <summary>${title}</summary>
-        <p>${text}</p>
-      </details>
-    `).join("") ||
-      '<p class="hint">Nenhuma dúvida encontrada.</p>';
+    const empty = list.querySelector("[data-help-empty]");
+    if (empty) empty.hidden = visible > 0;
   }
     const ownerKey = () => `garfoo-owner-${state.ownerId}`;
     function formatNoticeDate(value) {
